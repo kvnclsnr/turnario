@@ -1,0 +1,99 @@
+/*
+ * Design tokens. Components use these names, never raw colors.
+ *
+ * Six colors make the whole interface, plus one for errors and destructive actions. Softer
+ * versions are never a token: they are one of these with opacity, always 12% for a soft
+ * background (bg-accent/12, bg-muted/12, bg-danger/12). The colors of shifts and vacations
+ * are apart, in shift-palette.css.
+ */
+
+/*
+ * How dark the theme is, from 0% to 100%. Every color is a mix that depends on it, so when
+ * the theme changes this is the only thing that moves and all the colors arrive together.
+ */
+@property --dark {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 0%;
+}
+
+:root {
+  /*
+   * How things move. lib/motion.ts has the same values for what is animated from code.
+   * press: answer to a finger. state: a control changes. enter: something arrives.
+   * layout: the space around changes, or a mark travels to another option. sheet and close: a panel comes and goes.
+   */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  /* For what travels: a panel, or the mark of what is chosen. Quick, without starting with a jump. */
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+  /* For space that opens and closes. It gathers speed, so a tall block does not start with a jolt. */
+  --ease-layout: cubic-bezier(0.35, 0.15, 0.2, 1);
+  /* Slow at both ends and quick in the middle, where text and background are closest. */
+  --ease-theme: cubic-bezier(0.65, 0, 0.35, 1);
+  --time-press: 120ms;
+  --time-state: 180ms;
+  --time-enter: 260ms;
+  --time-layout: 320ms;
+  --time-sheet: 380ms;
+  --time-close: 220ms;
+  --time-theme: 300ms;
+  /* Colors that change by themselves. They stand still while the theme moves them all. */
+  --time-color: 180ms;
+  --time-shift: 260ms;
+  --time-chosen: 320ms;
+
+  /* A color with opacity shows what is behind, so what floats over content mixes with the surface instead. */
+  --soft: 12%;
+  --float-shadow: 0 0.25rem 1.25rem rgb(0 0 0 / 0.2), 0 0 0 1px var(--line);
+
+  /* The strip of an extra inside a day, and the cut above it. */
+  --day-extra: 1.125rem;
+  --day-seam: 0.125rem;
+
+  --nav-height: 4rem;
+  --nav-gap: 0.75rem;
+  --nav-space: calc(var(--nav-height) + var(--nav-gap) * 2 + 0.75rem + env(safe-area-inset-bottom, 0px));
+
+  /* Light, dark. */
+  --background: color-mix(in srgb, #eef0f7, #171922 var(--dark));
+  --surface: color-mix(in srgb, #ffffff, #20232e var(--dark));
+  --accent: color-mix(in srgb, #2149d1, #8098ff var(--dark));
+  --line: color-mix(in srgb, #dcdfe8, #393d4d var(--dark));
+  --ink: color-mix(in srgb, #101218, #f0f1f5 var(--dark));
+  --muted: color-mix(in srgb, #465180, #a9b3d8 var(--dark));
+  --danger: color-mix(in srgb, #b3261e, #ff9488 var(--dark));
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+  --dark: 0%;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --dark: 100%;
+}
+
+/* Without motion things do not travel, but colors still fade: it is not movement and it explains the change. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --time-press: 1ms;
+    --time-state: 1ms;
+    --time-enter: 1ms;
+    --time-layout: 1ms;
+    --time-sheet: 1ms;
+    --time-close: 1ms;
+    --time-shift: 1ms;
+    --time-chosen: 1ms;
+    --time-color: 120ms;
+    --time-theme: 160ms;
+  }
+}
+
+/* Only while it changes, so the first paint and the saved theme are immediate. */
+[data-theme-changing] {
+  --time-color: 0s;
+  --time-shift: 0s;
+  --time-chosen: var(--time-theme);
+  transition: --dark var(--time-theme) var(--ease-theme);
+}

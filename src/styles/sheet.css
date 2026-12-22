@@ -1,0 +1,80 @@
+.sheet {
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  max-width: 34rem;
+  max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 1.5rem);
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sheet, 1.5rem) var(--radius-sheet, 1.5rem) 0 0;
+  background: var(--surface);
+  color: var(--ink);
+  overflow: hidden;
+  overscroll-behavior: contain;
+  transform: translateY(100%);
+  transition: transform var(--time-sheet) var(--ease-sheet);
+}
+
+.sheet[open] {
+  display: flex;
+  flex-direction: column;
+  transform: translateY(0);
+
+  @starting-style {
+    transform: translateY(100%);
+  }
+}
+
+.sheet[data-closing] {
+  transform: translateY(100%);
+  transition-duration: var(--time-close);
+}
+
+.sheet[data-dragging] {
+  transition: none;
+}
+
+.sheet::backdrop {
+  background: rgb(0 0 0 / 0.5);
+  overflow: hidden;
+  overscroll-behavior: contain;
+  opacity: 1;
+  transition: opacity var(--time-enter) var(--ease-out);
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+.sheet[data-closing]::backdrop {
+  opacity: 0;
+  transition-duration: var(--time-close);
+}
+
+/* With room around it, the panel becomes a centered dialog. */
+@media (min-width: 48rem) and (min-height: 36rem) {
+  .sheet {
+    inset: 0;
+    height: fit-content;
+    max-height: min(48rem, calc(100dvh - 4rem));
+    margin: auto;
+    border-radius: var(--radius-sheet, 1.5rem);
+    opacity: 1;
+    transition:
+      transform var(--time-enter) var(--ease-out),
+      opacity var(--time-enter) var(--ease-out);
+  }
+
+  .sheet[open] {
+    @starting-style {
+      opacity: 0;
+      transform: translateY(1rem);
+    }
+  }
+
+  .sheet[data-closing] {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+}

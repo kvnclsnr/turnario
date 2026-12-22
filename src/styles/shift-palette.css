@@ -1,0 +1,146 @@
+/*
+ * One color per shift, tuned separately for each theme. A color keeps its hue and its
+ * weight in both. What goes on top is white or black, whichever contrasts more, and the
+ * same pair is used in the calendar, at the top of the screen and in the detail of a day.
+ * The soft pair is for the days of neighboring months. palette.test.ts checks them all.
+ *
+ * Each color is written once: light, dark. They are registered as colors so a change of
+ * shift moves the pair itself, and everything drawn with it moves at the same time.
+ */
+
+@property --shift-bg {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --shift-fg {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --soft-bg {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --soft-fg {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+[data-shift='amber'] {
+  --shift-bg: color-mix(in srgb, #fccf6f, #deb251 var(--dark));
+  --shift-fg: color-mix(in srgb, #101218, #101218 var(--dark));
+  --soft-bg: color-mix(in srgb, #feeecb, #534a37 var(--dark));
+  --soft-fg: color-mix(in srgb, #594414, #dfcfb0 var(--dark));
+}
+
+[data-shift='orange'] {
+  --shift-bg: color-mix(in srgb, #faa254, #de8e46 var(--dark));
+  --shift-fg: color-mix(in srgb, #101218, #101218 var(--dark));
+  --soft-bg: color-mix(in srgb, #fddec1, #534034 var(--dark));
+  --soft-fg: color-mix(in srgb, #633e1d, #e8cbb4 var(--dark));
+}
+
+[data-shift='coral'] {
+  --shift-bg: color-mix(in srgb, #ffb4a1, #db8e7a var(--dark));
+  --shift-fg: color-mix(in srgb, #101218, #101218 var(--dark));
+  --soft-bg: color-mix(in srgb, #ffe4dd, #524043 var(--dark));
+  --soft-fg: color-mix(in srgb, #68392d, #edc7bd var(--dark));
+}
+
+[data-shift='red'] {
+  --shift-bg: color-mix(in srgb, #b02a2a, #aa3430 var(--dark));
+  --shift-fg: color-mix(in srgb, #ffffff, #ffffff var(--dark));
+  --soft-bg: color-mix(in srgb, #efd4d4, #5a2a2f var(--dark));
+  --soft-fg: color-mix(in srgb, #683833, #edc6c2 var(--dark));
+}
+
+[data-shift='rose'] {
+  --shift-bg: color-mix(in srgb, #f7b0c8, #d487a2 var(--dark));
+  --shift-fg: color-mix(in srgb, #101218, #101218 var(--dark));
+  --soft-bg: color-mix(in srgb, #fce3eb, #513e4d var(--dark));
+  --soft-fg: color-mix(in srgb, #653748, #ebc5d1 var(--dark));
+}
+
+[data-shift='plum'] {
+  --shift-bg: color-mix(in srgb, #77307c, #7e3d82 var(--dark));
+  --shift-fg: color-mix(in srgb, #ffffff, #ffffff var(--dark));
+  --soft-bg: color-mix(in srgb, #e4d6e5, #472e51 var(--dark));
+  --soft-fg: color-mix(in srgb, #5b3a5c, #e1c7e2 var(--dark));
+}
+
+[data-shift='violet'] {
+  --shift-bg: color-mix(in srgb, #c5aff1, #a58cd3 var(--dark));
+  --shift-fg: color-mix(in srgb, #101218, #101218 var(--dark));
+  --soft-bg: color-mix(in srgb, #eae2fa, #443f5b var(--dark));
+  --soft-fg: color-mix(in srgb, #4e3f68, #d5cbeb var(--dark));
+}
+
+[data-shift='indigo'] {
+  --shift-bg: color-mix(in srgb, #303684, #414aa1 var(--dark));
+  --shift-fg: color-mix(in srgb, #ffffff, #ffffff var(--dark));
+  --soft-bg: color-mix(in srgb, #d6d7e6, #2e335e var(--dark));
+  --soft-fg: color-mix(in srgb, #3d446d, #c8cfef var(--dark));
+}
+
+[data-shift='blue'] {
+  --shift-bg: color-mix(in srgb, #1a67c2, #2a6bbd var(--dark));
+  --shift-fg: color-mix(in srgb, #ffffff, #ffffff var(--dark));
+  --soft-bg: color-mix(in srgb, #d1e1f3, #24416a var(--dark));
+  --soft-fg: color-mix(in srgb, #2d496d, #bed3ef var(--dark));
+}
+
+[data-shift='sky'] {
+  --shift-bg: color-mix(in srgb, #a0d7f2, #6fb2d2 var(--dark));
+  --shift-fg: color-mix(in srgb, #101218, #101218 var(--dark));
+  --soft-bg: color-mix(in srgb, #ddf1fa, #354a5a var(--dark));
+  --soft-fg: color-mix(in srgb, #144e66, #b4d7e9 var(--dark));
+}
+
+[data-shift='teal'] {
+  --shift-bg: color-mix(in srgb, #006c68, #0b6f6b var(--dark));
+  --shift-fg: color-mix(in srgb, #ffffff, #ffffff var(--dark));
+  --soft-bg: color-mix(in srgb, #cce2e1, #174348 var(--dark));
+  --soft-fg: color-mix(in srgb, #035350, #b0dbd7 var(--dark));
+}
+
+[data-shift='green'] {
+  --shift-bg: color-mix(in srgb, #a9e1bb, #6cb084 var(--dark));
+  --shift-fg: color-mix(in srgb, #101218, #101218 var(--dark));
+  --soft-bg: color-mix(in srgb, #e0f4e7, #354945 var(--dark));
+  --soft-fg: color-mix(in srgb, #245337, #bbdac4 var(--dark));
+}
+
+[data-shift='olive'] {
+  --shift-bg: color-mix(in srgb, #ced47d, #a6ab56 var(--dark));
+  --shift-fg: color-mix(in srgb, #101218, #101218 var(--dark));
+  --soft-bg: color-mix(in srgb, #edf0d0, #444839 var(--dark));
+  --soft-fg: color-mix(in srgb, #494b1a, #d1d4b3 var(--dark));
+}
+
+[data-shift='brown'] {
+  --shift-bg: color-mix(in srgb, #75492a, #795033 var(--dark));
+  --shift-fg: color-mix(in srgb, #ffffff, #ffffff var(--dark));
+  --soft-bg: color-mix(in srgb, #e3dbd4, #453630 var(--dark));
+  --soft-fg: color-mix(in srgb, #643d20, #e9cab6 var(--dark));
+}
+
+[data-shift='stone'] {
+  --shift-bg: color-mix(in srgb, #595d6a, #5e6370 var(--dark));
+  --shift-fg: color-mix(in srgb, #ffffff, #ffffff var(--dark));
+  --soft-bg: color-mix(in srgb, #dedfe1, #3a3e4a var(--dark));
+  --soft-fg: color-mix(in srgb, #434753, #cdd1db var(--dark));
+}
+
+/* A day with nothing on it uses the base palette. Opaque, because the header and its ring wear it too. */
+[data-shift='none'] {
+  --shift-bg: color-mix(in srgb, var(--muted) var(--soft), var(--surface));
+  --shift-fg: var(--ink);
+  --soft-bg: color-mix(in srgb, var(--muted) 6%, var(--surface));
+  --soft-fg: var(--muted);
+}

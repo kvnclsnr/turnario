@@ -1,0 +1,608 @@
+@import 'tailwindcss';
+@import './tokens.css';
+@import './shift-palette.css';
+@import './sheet.css';
+
+@font-face {
+  font-family: 'Figtree';
+  font-style: normal;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url('@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2') format('woff2');
+}
+
+/* Titles, dates and figures. */
+@font-face {
+  font-family: 'Gabarito';
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url('@fontsource-variable/gabarito/files/gabarito-latin-wght-normal.woff2') format('woff2');
+}
+
+@theme inline {
+  --font-sans: 'Figtree', system-ui, sans-serif;
+  --font-display: 'Gabarito', 'Figtree', system-ui, sans-serif;
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-accent: var(--accent);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-danger: var(--danger);
+  --color-shift: var(--shift-bg);
+  --color-on-shift: var(--shift-fg);
+  --radius-seam: 0.25rem;
+  --radius-tag: 0.5rem;
+  --radius-tile: 0.75rem;
+  --radius-control: 0.875rem;
+  /* Inside a control with 0.25rem of padding: outer radius minus padding, so both curves share a center. */
+  --radius-control-inner: 0.625rem;
+  --radius-panel: 1.25rem;
+  --radius-sheet: 1.75rem;
+  --shadow-float: var(--float-shadow);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    scrollbar-color: color-mix(in srgb, var(--muted) 65%, transparent) transparent;
+    background: var(--background);
+    color: var(--ink);
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    overscroll-behavior: none;
+    scroll-padding-bottom: var(--nav-space);
+  }
+
+  body {
+    min-height: 100dvh;
+    font-family: 'Figtree', system-ui, sans-serif;
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button,
+  a,
+  label,
+  summary {
+    touch-action: manipulation;
+  }
+
+  button {
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  button:disabled {
+    cursor: default;
+  }
+
+  /* Below 1rem iOS zooms into the field. */
+  input {
+    font-size: max(1rem, 16px);
+  }
+
+  :focus-visible {
+    outline: 0.1875rem solid var(--accent);
+    outline-offset: 0.125rem;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: 'Gabarito', 'Figtree', system-ui, sans-serif;
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: var(--surface);
+  }
+}
+
+/* Text fields and the buttons that open a picker look the same. */
+@utility field {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--muted) 65%, transparent);
+  border-radius: 0.875rem;
+  background: var(--surface);
+  color: var(--ink);
+  caret-color: var(--accent);
+  transition:
+    border-color var(--time-color) var(--ease-out);
+
+  &::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+
+  &:focus-visible {
+    border-color: var(--accent);
+    outline: 0.125rem solid var(--accent);
+    outline-offset: 0;
+  }
+}
+
+@utility press {
+  transition:
+    transform var(--time-press) var(--ease-out),
+    background-color var(--time-color) var(--ease-out),
+    color var(--time-color) var(--ease-out),
+    box-shadow var(--time-color) var(--ease-out),
+    opacity var(--time-state) var(--ease-out);
+
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+}
+
+@utility fill-in {
+  animation: fill-in var(--time-layout) var(--ease-out) backwards;
+}
+
+/* The logo comes out from its center. */
+@utility logo-in {
+  transform-origin: 256px 256px;
+  animation: logo-in 520ms var(--ease-out) backwards;
+}
+
+@keyframes logo-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@utility pop {
+  animation: fill-in var(--time-state) var(--ease-out);
+}
+
+@keyframes fill-in {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+
+/* One day of the calendar. */
+@utility day-tile {
+  transition:
+    transform var(--time-press) var(--ease-out),
+    box-shadow var(--time-state) var(--ease-out);
+
+  &:active {
+    transform: scale(0.94);
+  }
+
+  /* Chosen: a ring around the whole card. The gap keeps it visible on any color. */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -0.1875rem;
+    border: 0.125rem solid var(--ink);
+    border-radius: 0.9375rem;
+    opacity: 0;
+    transform: scale(1.12);
+    pointer-events: none;
+    transition:
+      transform var(--time-state) var(--ease-out),
+      opacity var(--time-press) var(--ease-out);
+  }
+
+  &[data-selected]::after {
+    opacity: 1;
+    transform: none;
+  }
+
+  &:focus-visible {
+    z-index: 1;
+    outline-offset: 0.0625rem;
+  }
+}
+
+/* A piece of a day. Neighboring months use the soft pair of the same color. */
+@utility shift-surface {
+  background-color: var(--shift-bg);
+  color: var(--shift-fg);
+
+  [data-soft] & {
+    background-color: var(--soft-bg);
+    color: var(--soft-fg);
+  }
+}
+
+/* The disc of today takes the text color of the piece and the number takes its background. */
+@utility day-today-on-shift {
+  background-color: var(--shift-fg);
+  color: var(--shift-bg);
+
+  [data-soft] & {
+    background-color: var(--soft-fg);
+    color: var(--soft-bg);
+  }
+}
+
+/*
+ * Shares out the height left over in a day. Most goes above the number, a little between
+ * the number and the name, and the rest below. The place of an extra is always set aside,
+ * so with or without one the texts of a week sit at the same height.
+ */
+@utility day-room {
+  &::before {
+    content: '';
+    flex: 7 0 0.125rem;
+  }
+
+  &::after {
+    content: '';
+    flex: 3 0 0px;
+  }
+}
+
+@utility day-room-extra {
+  &::after {
+    flex-basis: calc(var(--day-extra) + var(--day-seam));
+  }
+}
+
+/* The header takes a small part of the height left over on a phone, up to a limit. */
+@utility header-room {
+  flex: 1 0 auto;
+  max-height: calc-size(max-content, size + 2.25rem);
+}
+
+/* When the window itself changes, like the bars of the browser, the screen follows gently. */
+@utility follow-window {
+  min-height: 100dvh;
+}
+
+/*
+ * For what wears the color of a shift. The pair of colors moves, not each property, so the
+ * background, the texts, the icons and the ring change as one.
+ */
+@utility shift-fade {
+  transition:
+    --shift-bg var(--time-shift) var(--ease-out),
+    --shift-fg var(--time-shift) var(--ease-out),
+    --soft-bg var(--time-shift) var(--ease-out),
+    --soft-fg var(--time-shift) var(--ease-out),
+    opacity var(--time-enter) var(--ease-out);
+}
+
+/* A plain background that changes with a choice. */
+@utility color-fade {
+  transition:
+    background-color var(--time-color) var(--ease-out),
+    color var(--time-color) var(--ease-out);
+}
+
+/*
+ * How chosen an option is. Its colors are mixed with it, so choosing and changing the theme
+ * can happen at the same time without one waiting for the other.
+ */
+@property --chosen {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 0%;
+}
+
+@utility segment-option {
+  color: color-mix(in srgb, var(--accent) var(--chosen), var(--muted));
+  transition:
+    --chosen var(--time-chosen) var(--ease-sheet),
+    transform var(--time-press) var(--ease-out);
+
+  &:active {
+    transform: scale(0.97);
+  }
+
+  &:has(:checked) {
+    --chosen: 100%;
+  }
+}
+
+/* One of the shifts of today. The one on show is the reverse of the header around it. */
+@utility shift-chip {
+  background-color: color-mix(in srgb, var(--shift-fg) var(--chosen), transparent);
+  color: color-mix(in srgb, var(--shift-bg) var(--chosen), var(--shift-fg));
+  transition:
+    --chosen var(--time-shift) var(--ease-out),
+    transform var(--time-press) var(--ease-out);
+
+  &:active {
+    transform: scale(0.97);
+  }
+
+  &[aria-pressed='true'] {
+    --chosen: 100%;
+  }
+}
+
+@utility dial-fade {
+  transition: opacity var(--time-enter) var(--ease-out);
+}
+
+/* Opens a gap in the ring around the marker, with the color behind it. */
+@utility dial-gap {
+  fill: var(--shift-bg);
+}
+
+@utility dial-now {
+  transform-origin: 50px 50px;
+  transition: transform var(--time-chosen) var(--ease-sheet);
+}
+
+/* Height of something whose content changes. See AutoHeight. */
+@utility auto-height {
+  transition: height var(--time-layout) var(--ease-layout);
+
+  /* Only while it moves, so nothing that is dragged or focused inside is ever cut. */
+  &[data-moving] {
+    overflow-y: clip;
+    overflow-clip-margin: 0.5rem;
+    /* The margin is for what is focused at the top. Below, nothing may cover what comes next. */
+    clip-path: inset(-0.5rem -1.25rem 0);
+  }
+}
+
+/* What a Reveal has finished covering, until it is removed. */
+.auto-height:not([data-moving]) > * > * > [data-leaving] {
+  visibility: hidden;
+}
+
+/*
+ * The window of Slides. It reaches the sides of the panel, and leaves room above and below
+ * for the outline of what is focused. The gap keeps the slides next to it out of sight.
+ */
+@utility slides {
+  --slides-gap: 1.25rem;
+  margin: -0.5rem -1.25rem;
+  padding: 0.5rem 1.25rem;
+  overflow: clip;
+}
+
+/* One row that scrolls sideways when it does not fit. */
+@utility scroll-row {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* A row that opens and closes in place. Its only child needs min-height 0 and overflow hidden. */
+@utility reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows var(--time-layout) var(--ease-layout),
+    visibility 0s var(--time-layout);
+
+  &[data-open] {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+}
+
+/* Solid, with no shadow: a hairline is all that separates the bar from the content. */
+@utility nav-surface {
+  background-color: var(--surface);
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+/*
+ * What the current section looks like, over the plain row. Only its clip moves: the blue
+ * slides and fills each icon exactly where it passes. A new choice starts from wherever it is.
+ */
+@utility nav-window {
+  position: absolute;
+  inset: 0.25rem;
+  display: flex;
+  /* Opaque: the plain row is right behind. */
+  background-color: color-mix(in srgb, var(--accent) var(--soft), var(--surface));
+  color: var(--accent);
+  pointer-events: none;
+  user-select: none;
+  transition: clip-path var(--time-layout) var(--ease-sheet);
+}
+
+/*
+ * The chosen option of a segmented control. It is one piece as wide as an option, inside the
+ * 0.25rem of padding, and slides from wherever it is when the choice changes.
+ */
+@utility segment-thumb {
+  position: absolute;
+  inset-block: 0.25rem;
+  left: 0.25rem;
+  width: calc((100% - 0.5rem - (var(--segments) - 1) * 0.25rem) / var(--segments));
+  transform: translateX(calc(var(--selected) * (100% + 0.25rem)));
+  transition: transform var(--time-chosen) var(--ease-sheet);
+}
+
+/* The border of the chosen color. It travels over the samples, whatever the distance. */
+@utility swatch-ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc((100% - 2rem) / 5);
+  height: 3rem;
+  transform: translate(calc(var(--column) * (100% + 0.5rem)), calc(var(--row) * (100% + 0.5rem)));
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 5px var(--accent);
+  pointer-events: none;
+  transition: transform var(--time-chosen) var(--ease-sheet);
+}
+
+/* The two marks of a sample share its center. The one that leaves is quicker. */
+@utility swatch-mark {
+  grid-area: 1 / 1;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.85);
+  transition:
+    opacity var(--time-press) var(--ease-out),
+    transform var(--time-state) var(--ease-out);
+
+  &[data-on] {
+    opacity: 1;
+    transform: none;
+    transition-duration: var(--time-state);
+  }
+}
+
+/* The soft red of an error, for a message that floats over the content. */
+@utility danger-surface {
+  background-color: color-mix(in srgb, var(--danger) var(--soft), var(--surface));
+}
+
+/* High contrast replaces every background. These are where the background is the information. */
+@media (forced-colors: active) {
+  [data-shift],
+  .nav-window,
+  .segment-thumb,
+  .bg-accent,
+  label:has(input:checked) {
+    forced-color-adjust: none;
+  }
+
+  .nav-surface {
+    outline: 1px solid CanvasText;
+  }
+}
+
+/* A section that arrives on its own: when the app opens, or without view transitions. */
+.page-enter {
+  transition:
+    opacity var(--time-enter) var(--ease-out),
+    transform var(--time-enter) var(--ease-out);
+
+  @starting-style {
+    opacity: 0;
+    transform: translateY(0.375rem);
+  }
+
+  &.follow-window {
+    @media (width < 48rem) {
+      transition:
+        opacity var(--time-enter) var(--ease-out),
+        transform var(--time-enter) var(--ease-out),
+        min-height var(--time-layout) var(--ease-layout);
+    }
+  }
+}
+
+/* An extra that appears in a day already on screen. */
+[data-calendar-ready] [data-slot='extras'] {
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+/*
+ * Going from one section to another. See lib/pageTransition.ts. The one that leaves fades
+ * while the next arrives from its side. The bar and the messages are not part of it: they
+ * stay in place, alive, and the page can be touched all along.
+ */
+[data-slide='forward'] {
+  --slide: 1rem;
+}
+
+[data-slide='back'] {
+  --slide: -1rem;
+}
+
+[data-slide] .page-enter {
+  @starting-style {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+[data-bottom-bar] {
+  view-transition-name: bottom-bar;
+}
+
+[data-messages] {
+  view-transition-name: messages;
+}
+
+::view-transition {
+  background: var(--background);
+  pointer-events: none;
+}
+
+::view-transition-group(*) {
+  animation: none;
+}
+
+::view-transition-old(root) {
+  mix-blend-mode: normal;
+  animation: page-out var(--time-press) var(--ease-out) both;
+}
+
+::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation: page-in var(--time-enter) var(--ease-out) both;
+}
+
+::view-transition-old(bottom-bar),
+::view-transition-old(messages) {
+  display: none;
+}
+
+::view-transition-new(bottom-bar),
+::view-transition-new(messages) {
+  animation: none;
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--slide, 0));
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pop,
+  .fill-in,
+  .logo-in {
+    animation: fade 120ms linear;
+  }
+
+  ::view-transition-old(root) {
+    animation: none;
+    display: none;
+  }
+
+  ::view-transition-new(root) {
+    animation: fade 120ms linear;
+  }
+}
